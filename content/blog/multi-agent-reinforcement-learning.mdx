@@ -1,0 +1,51 @@
+---
+title: "Multi-Agent Reinforcement Learning: A Practical Survey"
+excerpt: "Exploring MARL approaches for decentralized decision-making in urban logistics and smart city applications."
+date: "2024-11-08"
+tags: ["MARL", "Reinforcement Learning", "Smart Cities", "Research"]
+coverImage: "/images/blog/marl.jpg"
+---
+
+# Decentralized Coordination in Complex Networks
+
+In modern smart city planning, urban logistics, and fleet routing, single-agent optimization approaches fail due to scalability constraints and communication delays. **Multi-Agent Reinforcement Learning (MARL)** has emerged as the premier paradigm for enabling thousands of autonomous devices or vehicles to make cooperative, real-time decisions without a single point of failure.
+
+## The Mathematical Framework: Markov Games
+
+In MARL, we generalize Markov Decision Processes (MDPs) to stochastic games (also known as Markov Games). At each timestep, each agent $i$ chooses an action $a_i \in A_i$, leading to a joint action $\mathbf{a} = (a_1, \dots, a_N)$.
+
+The state transition probability is given by:
+$$ P(s' | s, \mathbf{a}) $$
+
+And each agent receives an individual reward:
+$$ R_i(s, \mathbf{a}) $$
+
+---
+
+## Centralized Training, Decentralized Execution (CTDE)
+
+The most popular paradigm in MARL is **CTDE**. During training, the agents have access to global state information, shared parameters, or centralized critics (like in MAPPO or MADDPG) to stabilize learning. However, during execution, each agent acts solely on its local observation $o_i$, utilizing its learned policy network.
+
+```python
+# Centralized Critic in PyTorch (CTDE concept)
+class CentralizedCritic(nn.Module):
+    def __init__(self, state_dim, action_dim_all, hidden_dim):
+        super().__init__()
+        # Takes global state + joint actions as input
+        self.fc1 = nn.Linear(state_dim + action_dim_all, hidden_dim)
+        self.fc2 = nn.Linear(hidden_dim, hidden_dim)
+        self.value_head = nn.Linear(hidden_dim, 1)
+
+    def forward(self, state, joint_actions):
+        x = torch.cat([state, joint_actions], dim=-1)
+        x = F.relu(self.fc1(x))
+        x = F.relu(self.fc2(x))
+        return self.value_head(x)
+```
+
+---
+
+## Open Challenges: Scalability & Non-Stationarity
+
+1. **Non-Stationarity**: Since all agents are learning simultaneously, the environment from any single agent's perspective appears to change continuously, violating standard reinforcement learning assumptions.
+2. **Credit Assignment**: Determining which specific agent's action contributed to a global team reward is mathematically challenging but solved via methods like QMIX.

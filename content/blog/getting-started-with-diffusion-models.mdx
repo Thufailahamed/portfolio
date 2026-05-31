@@ -1,0 +1,62 @@
+---
+title: "Getting Started with Diffusion Models"
+excerpt: "A practical guide to understanding and implementing diffusion models for image generation, from noise to stunning visuals."
+date: "2025-03-15"
+tags: ["Diffusion Models", "Deep Learning", "Computer Vision", "PyTorch"]
+coverImage: "/images/blog/diffusion.jpg"
+---
+
+# Introduction to Generative Diffusion
+
+Generative diffusion models have revolutionised deep learning in computer vision. Unlike generative adversarial networks (GANs), diffusion models are stable to train and excel at capturing complex data distributions. In this guide, we'll demystify the mathematical mechanics and build a miniature diffusion model pipeline from scratch.
+
+## Mathematical Core: Forward and Reverse Process
+
+Diffusion models work by defining a forward process that slowly adds Gaussian noise to an image until it becomes pure noise, and then learning a neural network to predict and reverse this process step-by-step.
+
+```python
+# The Forward Process: q(x_t | x_0)
+def q_sample(x_0, t, noise, alpha_bar):
+    """
+    Directly sample from the distribution of x_t given x_0 at timestep t.
+    """
+    return torch.sqrt(alpha_bar[t]) * x_0 + torch.sqrt(1 - alpha_bar[t]) * noise
+```
+
+### Timesteps and Schedulers
+
+A critical element of diffusion models is the **variance scheduler** (like linear, cosine, or sigmoid), which controls how much noise is added at each step $t \in [1, T]$.
+
+1. **Linear Schedule**: Simple but can degrade details too fast.
+2. **Cosine Schedule**: Smoother transition, popularised by OpenAI.
+
+---
+
+## Implementing a Basic U-Net in PyTorch
+
+The neural network's job is to predict the noise added at timestep $t$. A standard architectural choice is a **U-Net** with residual blocks and self-attention layers.
+
+```python
+import torch
+import torch.nn as nn
+
+class TimeEmbedding(nn.Module):
+    def __init__(self, dim):
+        super().__init__()
+        self.dim = dim
+
+    def forward(self, timesteps):
+        # Generate sinusoidal time embeddings
+        half_dim = self.dim // 2
+        embeddings = math.log(10000) / (half_dim - 1)
+        embeddings = torch.exp(torch.arange(half_dim, device=timesteps.device) * -embeddings)
+        embeddings = timesteps[:, None] * embeddings[None, :]
+        embeddings = torch.cat((embeddings.sin(), embeddings.cos()), dim=-1)
+        return embeddings
+```
+
+---
+
+## Conclusion and Future Directions
+
+Diffusion models have evolved rapidly, giving rise to **Flow Matching** techniques (used in Stable Diffusion 3) which provide faster convergence and higher sample quality. We'll explore Flow Matching in detail in the next post.

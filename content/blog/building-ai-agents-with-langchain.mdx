@@ -1,0 +1,72 @@
+---
+title: "Building AI Agents with LangChain & LangGraph"
+excerpt: "How to build modular, multi-step AI agent pipelines using LangChain and LangGraph for production workflows."
+date: "2025-04-22"
+tags: ["LangChain", "LLM Agents", "LangGraph", "AI"]
+coverImage: "/images/blog/langchain.jpg"
+---
+
+# The Paradigm Shift to Agentic Workflows
+
+Large Language Models (LLMs) are evolving from simple text predictors into active decision-making agents. Instead of receiving a single query and returning a static response, agentic systems can loop, call external tools, reflect on mistakes, and dynamically determine optimal action sequences to accomplish complex goals.
+
+## Core Architecture of an AI Agent
+
+An agent consists of three main components:
+1. **The Brain (LLM)**: Responsible for planning, reasoning, and choosing tools.
+2. **Memory**: Stores the conversation history and intermediate thoughts.
+3. **Tools**: External APIs (like search, code execution environments, or databases) that the LLM can trigger.
+
+```typescript
+// Define a tool in LangChain
+import { tool } from "@langchain/core/tools";
+import { z } from "zod";
+
+const calculateStats = tool(
+  async ({ query }) => {
+    // Custom analytics logic
+    return `Results for: ${query}`;
+  },
+  {
+    name: "calculateStats",
+    description: "Computes statistics for a custom query",
+    schema: z.object({
+      query: z.string(),
+    }),
+  }
+);
+```
+
+---
+
+## State Management with LangGraph
+
+While LangChain is excellent for linear chains, **LangGraph** introduces circular graphs, allowing loops and cyclical reasoning that are essential for self-reflection and multi-agent cooperation.
+
+```typescript
+import { StateGraph, END } from "@langchain/langgraph";
+
+// Define the state schema
+const graphState = {
+  messages: {
+    value: (x, y) => x.concat(y),
+    default: () => [],
+  },
+};
+
+// Initialize and construct the graph
+const workflow = new StateGraph({ channels: graphState })
+  .addNode("agent", callAgent)
+  .addNode("action", callTool)
+  .addEdge("action", "agent")
+  .addConditionalEdges("agent", shouldContinue, {
+    continue: "action",
+    exit: END,
+  });
+```
+
+---
+
+## Multi-Agent Systems in Production
+
+In complex workflows, a single agent can quickly become overwhelmed by too many tools or conflicting instructions. Splitting tasks among specialized subagents (e.g., a "Researcher Agent", a "Coder Agent", and a "Verifier Agent") under a centralized supervisor represents the state of the art for production-grade AI systems.
